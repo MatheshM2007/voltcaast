@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voltcast · AI Electricity Demand Forecasting</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- ===================== Sidebar ===================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Voltcast</div>
+        <div class="brand-sub">AI Demand Forecasting</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a class="nav-item active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+        Dashboard
+      </a>
+      <a class="nav-item" data-view="forecast">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/></svg>
+        Forecast
+      </a>
+      <a class="nav-item" data-view="analytics">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/></svg>
+        Analytics
+      </a>
+      <a class="nav-item" data-view="management">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Smart Management
+      </a>
+      <a class="nav-item" data-view="insights">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c1 .9 1.5 1.5 1.5 2.3h5c0-.8.5-1.4 1.5-2.3A7 7 0 0 0 12 2z"/></svg>
+        AI Insights
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="api-status" id="apiStatus">
+        <span class="dot dot-pending"></span>
+        <span class="api-status-text">Connecting…</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===================== Main ===================== -->
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn" id="toggleSidebar" aria-label="Toggle menu">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="topbar-title">
+        <h1 id="viewTitle">Dashboard</h1>
+        <p id="viewSubtitle">Real-time overview of grid demand and forecasting</p>
+      </div>
+      <div class="topbar-actions">
+        <div class="time-range">
+          <label>Forecast horizon</label>
+          <select id="hoursSelect">
+            <option value="24">Next 24h</option>
+            <option value="48">Next 48h</option>
+            <option value="72">Next 72h</option>
+            <option value="168">Next 7 days</option>
+          </select>
+        </div>
+        <button class="icon-btn" id="refreshBtn" title="Refresh data">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/></svg>
+        </button>
+        <div class="clock" id="clock">--:--:--</div>
+      </div>
+    </header>
+
+    <!-- =================== Dashboard view =================== -->
+    <section class="view active" id="view-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Current Demand</div>
+          <div class="kpi-value" id="kpiCurrent">-- <span class="kpi-unit">MW</span></div>
+          <div class="kpi-trend" id="kpiCurrentTrend">--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Predicted Next-Hour</div>
+          <div class="kpi-value" id="kpiNextHour">-- <span class="kpi-unit">MW</span></div>
+          <div class="kpi-trend" id="kpiNextHourTrend">--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Today's Peak</div>
+          <div class="kpi-value" id="kpiTodayPeak">-- <span class="kpi-unit">MW</span></div>
+          <div class="kpi-trend" id="kpiTodayPeakTrend">--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Grid Utilisation</div>
+          <div class="kpi-value" id="kpiUtil">-- <span class="kpi-unit">%</span></div>
+          <div class="kpi-trend" id="kpiUtilTrend">--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">7-Day Average</div>
+          <div class="kpi-value" id="kpiAvg">-- <span class="kpi-unit">MW</span></div>
+          <div class="kpi-trend" id="kpiAvgTrend">--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Forecast MAPE</div>
+          <div class="kpi-value" id="kpiMape">-- <span class="kpi-unit">%</span></div>
+          <div class="kpi-trend" id="kpiMapeTrend">--</div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card card-large">
+          <div class="card-head">
+            <h3>Live & Forecasted Demand</h3>
+            <span class="muted" id="liveRangeLabel">Last 24h actual + 24h forecast</span>
+          </div>
+          <div class="chart-wrap"><canvas id="liveForecastChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Hour-of-Day Demand Profile</h3>
+            <span class="muted">7-day average pattern</span>
+          </div>
+          <div class="chart-wrap"><canvas id="hourlyProfileChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Top 5 Peak Hours (Next 24h)</h3>
+            <span class="muted">Highest predicted demand</span>
+          </div>
+          <div class="peak-list" id="peakList"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Grid Risk Monitor</h3>
+            <span class="muted">Per-hour utilisation</span>
+          </div>
+          <div class="chart-wrap"><canvas id="riskChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================== Forecast view =================== -->
+    <section class="view" id="view-forecast">
+      <div class="card card-large">
+        <div class="card-head">
+          <h3>Demand Forecast with 95% Confidence Interval</h3>
+          <span class="muted" id="forecastRangeLabel">Next 24 hours</span>
+        </div>
+        <div class="chart-wrap tall"><canvas id="forecastChart"></canvas></div>
+      </div>
+
+      <div class="grid grid-3">
+        <div class="card">
+          <div class="card-head"><h3>Model Weights</h3></div>
+          <div class="chart-wrap"><canvas id="weightsChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Backtest Accuracy</h3></div>
+          <div class="accuracy-grid" id="accuracyGrid"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Forecast Table</h3></div>
+          <div class="table-wrap">
+            <table class="data-table" id="forecastTable">
+              <thead>
+                <tr>
+                  <th>Hour</th>
+                  <th>Forecast (MW)</th>
+                  <th>Lower</th>
+                  <th>Upper</th>
+                  <th>Period</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================== Analytics view =================== -->
+    <section class="view" id="view-analytics">
+      <div class="grid grid-2">
+        <div class="card card-large">
+          <div class="card-head">
+            <h3>Historical Demand (Hourly)</h3>
+            <select id="historyDays" class="inline-select">
+              <option value="3">Last 3 days</option>
+              <option value="7" selected>Last 7 days</option>
+              <option value="14">Last 14 days</option>
+              <option value="30">Last 30 days</option>
+            </select>
+          </div>
+          <div class="chart-wrap tall"><canvas id="historyChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Daily Energy Totals (MWh)</h3></div>
+          <div class="chart-wrap tall"><canvas id="dailyChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-head"><h3>Weekday vs Weekend</h3></div>
+          <div class="chart-wrap"><canvas id="weekdayChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Demand Distribution</h3></div>
+          <div class="chart-wrap"><canvas id="distributionChart"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================== Management view =================== -->
+    <section class="view" id="view-management">
+      <div class="grid grid-2">
+        <div class="card card-large">
+          <div class="card-head">
+            <h3>Generation Dispatch Plan</h3>
+            <span class="muted">Baseload + Peakers + Renewables</span>
+          </div>
+          <div class="chart-wrap"><canvas id="dispatchChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Cost Analysis (Next 24h)</h3></div>
+          <div class="cost-grid" id="costGrid"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h3>Demand-Response Windows</h3>
+            <span class="muted">Activation recommended</span>
+          </div>
+          <div class="dr-list" id="drList"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Industrial Load Shifting</h3>
+            <span class="muted">Off-peak incentives</span>
+          </div>
+          <div id="industrialInfo" class="info-stack"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Renewable Integration Plan</h3>
+        </div>
+        <div class="renewables-grid" id="renewablesGrid"></div>
+      </div>
+    </section>
+
+    <!-- =================== Insights view =================== -->
+    <section class="view" id="view-insights">
+      <div class="card">
+        <div class="card-head">
+          <h3>AI-Generated Insights & Recommendations</h3>
+          <span class="muted">Auto-generated from forecast and grid state</span>
+        </div>
+        <div class="insights-grid" id="insightsGrid"></div>
+      </div>
+    </section>
+
+    <div class="toast" id="toast"></div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
